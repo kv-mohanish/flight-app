@@ -4,7 +4,7 @@ using FlightBookingClient.Models;
 
 using var httpClient = new HttpClient
 {
-    BaseAddress = new Uri("https://localhost:5001/")
+    BaseAddress = new Uri(Environment.GetEnvironmentVariable("FLIGHT_API_URL") ?? "http://localhost:5000/")
 };
 
 while (true)
@@ -12,6 +12,8 @@ while (true)
     DisplayMenu();
     Console.Write("Enter your choice: ");
     var choice = Console.ReadLine();
+
+    if (choice is null) return;
 
     try
     {
