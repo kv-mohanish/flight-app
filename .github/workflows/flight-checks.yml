@@ -1,0 +1,29 @@
+name: Flight app checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build FlightBookingSystem.sln
+      - name: Exercise in-memory API
+        shell: bash
+        run: |
+          dotnet run --no-build --project FlightBookingAPI --launch-profile http -- --UseInMemory=true > flight-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" || true; cat flight-api.log' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://localhost:5000/api/flights >/dev/null; then break; fi
+            sleep 1
+          done
+          python3 tests/smoke.py
+          printf '1\n5\n' | dotnet run --no-build --project FlightBookingClient
