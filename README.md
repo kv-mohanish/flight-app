@@ -59,3 +59,20 @@ The client displays this menu:
 5. Exit
 
 If your API uses a different URL, change the `BaseAddress` value in `FlightBookingClient/Program.cs`.
+
+## Run a dependency-free data demo
+
+With .NET 8 SDK installed, start a temporary in-memory repository (data is discarded on restart):
+```sh
+dotnet run --project FlightBookingAPI --launch-profile http -- --UseInMemory=true
+```
+
+Run the console app in a second terminal:
+```sh
+dotnet run --project FlightBookingClient
+```
+
+The local default client URL is http://localhost:5000/. Set the FLIGHT_API_URL environment variable to use a different server. Swagger is available at http://localhost:5000/swagger. The original SQL Server stored procedure implementation remains the default when UseInMemory is not selected.
+
+## Test the API
+After starting the in-memory API, run `python3 tests/smoke.py`. This exercises flight creation, retrieval, update and deletion as well as rejection of invalid input.

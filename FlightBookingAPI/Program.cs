@@ -5,7 +5,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddScoped<IFlightRepository, FlightRepository>();
+if (builder.Configuration.GetValue<bool>("UseInMemory"))
+    builder.Services.AddSingleton<IFlightRepository, InMemoryFlightRepository>();
+else
+    builder.Services.AddScoped<IFlightRepository, FlightRepository>();
 
 var app = builder.Build();
 
@@ -15,7 +18,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.MapControllers();
 
 app.Run();
